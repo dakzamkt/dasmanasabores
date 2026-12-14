@@ -1,7 +1,7 @@
 # Publica a pasta site/ no cPanel (public_html) sempre que houver alteração na branch main.
 # Configure em GitHub > Settings > Secrets and variables > Actions:
 #   FTP_SERVIDOR  ex.: ftp.dasmanasabores.com.br
-#   FTP_USUARIO   ex.: deploy@dasmanasabores.com.br  (conta FTP criada no cPanel, com pasta public_html)
+#   FTP_USUARIO   ex.: deploy@dasmanasabores.com.br  (conta FTP criada no cPanel; o Diretório deve ser exatamente public_html, nunca a pasta sugerida com o nome do domínio)
 #   FTP_SENHA     senha dessa conta FTP
 name: Publicar no cPanel
 
