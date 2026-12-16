@@ -16,6 +16,19 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta name="theme-color" content="#FFF3E6">
+<script>
+/* Google Analytics (GA4): só carrega depois que a pessoa aceita os cookies (LGPD) */
+window.GA_ID="G-DLGF7THNMR";
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+window.loadGA=function(){
+  if(window.gaLoaded) return; window.gaLoaded=true;
+  var s=document.createElement("script"); s.async=true; s.src="https://www.googletagmanager.com/gtag/js?id="+GA_ID; document.head.appendChild(s);
+  gtag("js",new Date()); gtag("config",GA_ID);
+};
+window.track=function(name,params){ if(window.gaLoaded) gtag("event",name,params||{}); };
+try{ if(localStorage.getItem("dm_cookies")==="sim") loadGA(); }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&family=Parisienne&display=swap" rel="stylesheet">
@@ -522,6 +535,21 @@ body:has(#bagPill.show) .credit{padding-bottom:96px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast i{width:8px;height:8px;border-radius:50%;background:var(--dourado)}
 
+/* aviso de cookies */
+.cookie{position:fixed;left:20px;bottom:20px;z-index:95;max-width:400px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px 22px;font-size:.88rem;line-height:1.55;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.cookie.on{opacity:1;transform:none;pointer-events:auto}
+.cookie p{margin:0 0 14px}
+.cookie b{color:var(--vinho)}
+.cookie .acts{display:flex;gap:10px;flex-wrap:wrap}
+.cookie button{font:inherit;font-weight:600;font-size:.85rem;border-radius:999px;padding:.65em 1.3em;cursor:pointer;border:1px solid var(--vinho);transition:background .3s,color .3s}
+.cookie .ok{background:var(--vinho);color:var(--creme)}
+.cookie .ok:hover{background:var(--vermelho);border-color:var(--vermelho)}
+.cookie .no{background:transparent;color:var(--vinho)}
+.cookie .no:hover{background:rgba(139,0,21,.06)}
+.foot-bottom .cookie-link{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.foot-bottom .cookie-link:hover{color:var(--creme)}
+@media (max-width:560px){ .cookie{left:12px;right:12px;bottom:12px;max-width:none} }
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .reveal{opacity:1;transform:none}
@@ -849,7 +877,7 @@ body:has(#bagPill.show) .credit{padding-bottom:96px}
         </ul>
       </div>
     </div>
-    <div class="foot-bottom"><span>© 2026 Das Manas Sabores. Feito com carinho.</span><span>Preços sujeitos a confirmação no atendimento.</span></div>
+    <div class="foot-bottom"><span>© 2026 Das Manas Sabores. Feito com carinho.</span><span>Preços sujeitos a confirmação no atendimento. · <button type="button" class="cookie-link" id="cookieLink">Preferências de cookies</button></span></div>
   </div>
   <a class="credit" href="https://www.dakza.com.br" target="_blank" rel="noopener"><span>Desenvolvido por <b>Dakza</b> <svg><use href="#i-arrow"/></svg></span></a>
 </footer>
@@ -892,6 +920,10 @@ body:has(#bagPill.show) .credit{padding-bottom:96px}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><i></i><span></span></div>
+<div class="cookie" id="cookie" role="dialog" aria-label="Aviso de cookies" aria-hidden="true">
+  <p>Usamos cookies do <b>Google Analytics</b> para entender como o site é visitado e deixá-lo cada vez melhor. Você aceita?</p>
+  <div class="acts"><button type="button" class="ok" id="cookieOk">Aceitar</button><button type="button" class="no" id="cookieNo">Recusar</button></div>
+</div>
 
 <script>
 const P = "assets/produtos/";
@@ -1232,7 +1264,7 @@ function toast(msg){ const el=$("toast"); el.querySelector("span").textContent=m
 
 document.addEventListener("click", e=>{
   const add=e.target.closest("[data-add]");
-  if(add){ const id=add.dataset.add; setQty(id,(bag[id]||0)+1); toast(`${byId(id).name} na sacola`); return; }
+  if(add){ const id=add.dataset.add; setQty(id,(bag[id]||0)+1); toast(`${byId(id).name} na sacola`); trackAdd(id,1); return; }
   const st=e.target.closest("[data-step]");
   if(st){ setQty(st.dataset.step,(bag[st.dataset.step]||0)+(+st.dataset.d)); return; }
   const det=e.target.closest("[data-detail]");
@@ -1261,7 +1293,7 @@ function openModal(id){
   setTimeout(()=>$("modal").querySelector(".x").focus(),50);
 }
 document.querySelectorAll("[data-mstep]").forEach(b=>b.addEventListener("click",()=>{ mQ=Math.max(1,mQ+(+b.dataset.mstep)); $("mQty").textContent=mQ; }));
-$("mAdd").addEventListener("click",()=>{ setQty(mId,(bag[mId]||0)+mQ); toast(`${mQ}× ${byId(mId).name} na sacola`); closeAll(); });
+$("mAdd").addEventListener("click",()=>{ setQty(mId,(bag[mId]||0)+mQ); toast(`${mQ}× ${byId(mId).name} na sacola`); trackAdd(mId,mQ); closeAll(); });
 
 /* ---------- contato obrigatório ---------- */
 const digits = s => (s||"").replace(/\D/g,"");
@@ -1303,8 +1335,26 @@ $("sendBtn").addEventListener("click",()=>{
   m+=`Total: ${brl(t.total)}`;
   m+=`\n\nNome: ${ct.nome}\nTelefone: ${maskPhone(ct.tel)}`;
   if(note) m+=`\nObservações: ${note}`;
+  track("generate_lead",{currency:"BRL",value:+t.total.toFixed(2),items:t.lines.map(({p,q})=>({item_id:p.id,item_name:p.name,quantity:p.block?unitsOf(p,q):q}))});
   window.open(`https://wa.me/${WA}?text=${encodeURIComponent(m)}`,"_blank","noopener");
 });
+
+/* Analytics: eventos e aviso de cookies */
+function trackAdd(id,q){ const p=byId(id); if(!p) return; const val=p.bulk? bulkPrice(p,q) : (p.price||0)*q; track("add_to_cart",{currency:"BRL",value:+val.toFixed(2),items:[{item_id:p.id,item_name:p.name,quantity:p.block?unitsOf(p,q):q}]}); }
+document.addEventListener("click",e=>{
+  const a=e.target.closest('a[href*="wa.me/5554"]'); if(a) { const s=a.closest("section,header,footer"); track("contato_whatsapp",{local: s ? (s.id || s.tagName.toLowerCase()) : "site"}); }
+  const ig=e.target.closest('a[href*="instagram.com"]'); if(ig) track("contato_instagram");
+});
+(function(){
+  const box=$("cookie"); let saved=null; try{ saved=localStorage.getItem("dm_cookies"); }catch(e){}
+  const show=()=>{ box.classList.add("on"); box.setAttribute("aria-hidden","false"); };
+  const hide=()=>{ box.classList.remove("on"); box.setAttribute("aria-hidden","true"); };
+  const set=v=>{ try{ localStorage.setItem("dm_cookies",v); }catch(e){} hide(); };
+  $("cookieOk").addEventListener("click",()=>{ set("sim"); loadGA(); });
+  $("cookieNo").addEventListener("click",()=>{ const had=window.gaLoaded; set("nao"); if(had) location.reload(); });
+  $("cookieLink").addEventListener("click",show);
+  if(!saved) setTimeout(show,1200);
+})();
 
 $("shareBtn").addEventListener("click",async()=>{
   const url="https://dasmanasabores.com.br";
